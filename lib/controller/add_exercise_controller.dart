@@ -11,6 +11,7 @@ class AddExerciseController extends GetxController {
   AddExerciseController(this._categoryRepository);
 
   RxList<CategoryModel> categories = RxList([]);
+  RxInt selectedCategoryIndex = 0.obs;
 
   final maxSeriesQuantity = 10;
   final maxRepQuantity = 40;

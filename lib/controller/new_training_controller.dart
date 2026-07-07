@@ -2,6 +2,7 @@ import 'package:fitvi_app/model/exercise_model.dart';
 import 'package:fitvi_app/model/session_model.dart';
 import 'package:fitvi_app/model/training_session_exercise.dart';
 import 'package:fitvi_app/repository/i_training_repository.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class NewTrainingController extends GetxController {
@@ -63,6 +64,22 @@ class NewTrainingController extends GetxController {
     }
   }
 
+  void removeExercise(int sessionId, int exerciseIndex) {
+    int index = sessions.indexWhere((item) => item.id == sessionId);
+
+    if (index != -1) {
+      final exercises = List<TrainingSessionExercise>.from(
+          sessions[index].exercises ?? []);
+      exercises.removeAt(exerciseIndex);
+
+      sessions[index] = SessionModel(
+        id: sessions[index].id,
+        name: sessions[index].name,
+        exercises: exercises,
+      );
+    }
+  }
+
   void createTraining() async {
     try {
       isCreatingTraining.value = true;
@@ -71,8 +88,14 @@ class NewTrainingController extends GetxController {
 
       Get.back();
     } catch (err) {
-      Get.snackbar("Erro", "Erro");
-      print(err);
+      Future.delayed(Duration.zero, () {
+        Get.snackbar(
+          "Erro ao salvar ficha",
+          err.toString(),
+          backgroundColor: Colors.red.shade500,
+          colorText: Colors.white,
+        );
+      });
     } finally {
       isCreatingTraining.value = false;
     }

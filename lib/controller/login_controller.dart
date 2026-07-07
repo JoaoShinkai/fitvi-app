@@ -15,6 +15,32 @@ class LoginController extends GetxController {
   TextEditingController password = TextEditingController();
 
   RxBool isLoading = false.obs;
+  RxBool passwordVisible = false.obs;
+  RxBool isCheckingSession = true.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _checkExistingSession();
+  }
+
+  void _checkExistingSession() async {
+    final token = await UserSecureStorage().getToken();
+    if (token == null) {
+      isCheckingSession.value = false;
+      return;
+    }
+
+    try {
+      final result = await _userRepository.me(token);
+      await UserSecureStorage().setUser(result.user);
+      Get.offAllNamed('/trainings');
+    } catch (_) {
+      // Token inválido ou expirado — permanece na tela de login
+    } finally {
+      isCheckingSession.value = false;
+    }
+  }
 
   @override
   void onClose() {
@@ -27,8 +53,9 @@ class LoginController extends GetxController {
     if (email.text.isEmpty) {
       Get.snackbar(
         "O campo email é obrigatório",
-        "message",
+        "",
         backgroundColor: Colors.red.shade500,
+        colorText: Colors.white,
       );
       return;
     }
@@ -36,8 +63,9 @@ class LoginController extends GetxController {
     if (password.text.isEmpty) {
       Get.snackbar(
         "O campo senha é obrigatório",
-        "message",
+        "",
         backgroundColor: Colors.red.shade500,
+        colorText: Colors.white,
       );
       return;
     }
@@ -52,7 +80,12 @@ class LoginController extends GetxController {
 
       Get.offAllNamed('/trainings');
     } catch (err) {
-      print(err);
+      Get.snackbar(
+        "Erro ao fazer login",
+        err.toString(),
+        backgroundColor: Colors.red.shade500,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
     }
@@ -78,7 +111,7 @@ class UserSecureStorage {
     final value = await _storage.read(key: 'user');
 
     if (value != null) {
-      final map = jsonDecode(value); // agora será um Map
+      final map = jsonDecode(value);
       return UserModel.fromJson(map);
     }
 

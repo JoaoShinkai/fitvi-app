@@ -1,63 +1,103 @@
+import 'package:fitvi_app/constants.dart';
 import 'package:fitvi_app/model/training_session_exercise.dart';
 import 'package:flutter/material.dart';
 
-class ExerciseItem extends StatefulWidget {
+const _primary = Color(0xFF1abc9c);
+
+class ExerciseItem extends StatelessWidget {
   final TrainingSessionExercise trainingSessionExercise;
+  final VoidCallback? onRemove;
 
   const ExerciseItem({
     super.key,
     required this.trainingSessionExercise,
+    this.onRemove,
   });
 
   @override
-  State<ExerciseItem> createState() => _ExerciseItemState();
-}
-
-class _ExerciseItemState extends State<ExerciseItem> {
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => {},
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: const Icon(
-                Icons.fitness_center,
-                color: Color(0xFF1abc9c),
-              ),
+    final exercise = trainingSessionExercise.exercise;
+    final hasImage = exercise?.image != null;
+
+    Widget thumbnail = hasImage
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(
+              '${Constants.url_image}/exercises/${exercise!.image}',
+              width: 52,
+              height: 52,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => _iconFallback(),
             ),
-            const SizedBox(width: 10),
-            Column(
+          )
+        : _iconFallback();
+
+    final card = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          thumbnail,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "${widget.trainingSessionExercise.exercise?.name}",
+                  exercise?.name ?? '',
                   style: const TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  "${widget.trainingSessionExercise.series} Séries / ${widget.trainingSessionExercise.repetitions} Rep",
-                  style: const TextStyle(color: Colors.grey),
+                  '${trainingSessionExercise.series} séries · ${trainingSessionExercise.repetitions} rep',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                 ),
               ],
-            )
-          ],
-        ),
+            ),
+          ),
+          if (onRemove != null)
+            Icon(Icons.swipe_left_rounded,
+                size: 16, color: Colors.grey.shade400),
+        ],
       ),
+    );
+
+    if (onRemove == null) return card;
+
+    return Dismissible(
+      key: ValueKey(trainingSessionExercise.id.toString() +
+          (exercise?.name ?? '') +
+          (trainingSessionExercise.series?.toString() ?? '')),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => onRemove!(),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: Colors.red.shade400,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Icon(Icons.delete_outline, color: Colors.white, size: 26),
+      ),
+      child: card,
+    );
+  }
+
+  Widget _iconFallback() {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: _primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Icon(Icons.fitness_center, color: _primary, size: 24),
     );
   }
 }

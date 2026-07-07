@@ -29,4 +29,48 @@ class UserRepository implements IUserRepository {
       throw ApiException(response.body, response.statusCode);
     }
   }
+
+  @override
+  Future<TokenPayloadModel> me(String token) async {
+    final response = await http.get(
+      Uri.parse('${Constants.api_url}/user/me'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final Map<String, dynamic> responseMap = jsonDecode(response.body);
+      return TokenPayloadModel.fromJson(responseMap);
+    } else {
+      throw ApiException(response.body, response.statusCode);
+    }
+  }
+
+  @override
+  Future<TokenPayloadModel> register(
+      String name, String email, String password) async {
+    final response = await http.post(
+      Uri.parse('${Constants.api_url}/user'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json', //
+      },
+      body: jsonEncode({
+        'name': name,
+        'email': email,
+        'password': password,
+      }),
+    );
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final Map<String, dynamic> responseMap = jsonDecode(response.body);
+
+      return TokenPayloadModel.fromJson(responseMap);
+    } else {
+      throw ApiException(response.body, response.statusCode);
+    }
+  }
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fitvi_app/model/historic_training_session_model.dart';
 import 'package:fitvi_app/model/session_model.dart';
 
 // ignore_for_file: public_member_api_docs, sort_constructors_first
@@ -8,12 +9,14 @@ class TrainingModel {
   String? date;
   List<SessionModel>? training_sessions;
   SessionModel? next_training_session;
+  HistoricTrainingSessionModel? currently_historic_training_session;
 
   TrainingModel({
     required this.id,
     this.date,
     this.training_sessions,
     this.next_training_session,
+    this.currently_historic_training_session,
   });
 
   Map<String, dynamic> toMap() {
@@ -40,6 +43,12 @@ class TrainingModel {
           ? SessionModel.fromMap(
               map['next_training_session'] as Map<String, dynamic>)
           : null,
+      currently_historic_training_session:
+          map['currently_historic_training_session'] != null
+              ? HistoricTrainingSessionModel.fromMap(
+                  map['currently_historic_training_session']
+                      as Map<String, dynamic>)
+              : null,
     );
   }
 
